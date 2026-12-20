@@ -1,0 +1,2072 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171B20">
+<meta name="description" content="LowTide is a gentle personal check-in journal for noticing patterns, reflecting, and finding your pace.">
+<title>LowTide Dusk — A gentle check-in journal</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #171B20;
+  --card: #20262D;
+  --card-soft: #252E33;
+  --border: #343D45;
+  --text: #E8ECE8;
+  --muted: #A2ADA9;
+  --accent: #A8C0B3;
+  --level1: #536A68;
+  --level2: #66827D;
+  --level3: #83A49A;
+  --level4: #A9C5B7;
+  --shadow: 0 12px 35px rgba(0,0,0,.18);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.app {
+  max-width: 900px;
+  margin: auto;
+  padding: 22px 18px 90px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 8px 0 28px;
+}
+
+.brand {
+  font-family: Georgia, serif;
+  font-size: 34px;
+  letter-spacing: -1.3px;
+  font-weight: 600;
+}
+
+.brand span { color: var(--accent); }
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.header-note {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+}
+
+h1, h2, h3, p { margin-top: 0; }
+
+h1 {
+  font-family: Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(30px, 6vw, 43px);
+  line-height: 1.12;
+  letter-spacing: -.8px;
+  margin: 8px 0 10px;
+}
+
+h2 {
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: 500;
+  margin-bottom: 7px;
+}
+
+h3 { font-size: 16px; margin-bottom: 8px; }
+
+.sub {
+  color: var(--muted);
+  max-width: 620px;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  margin: 16px 0;
+  box-shadow: var(--shadow);
+}
+
+.panel.slim { padding: 15px; }
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stack { display: grid; gap: 12px; }
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px;
+}
+
+.field-label {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+input[type="date"],
+input[type="text"],
+textarea,
+select {
+  width: 100%;
+  background: #1B2228;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 48px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+button {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #29333A;
+  color: var(--text);
+  padding: 12px 15px;
+  min-height: 48px;
+  transition: background .2s, border-color .2s;
+}
+
+button:hover { border-color: var(--accent); }
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #101827;
+  font-weight: 700;
+}
+
+button.ghost { background: transparent; }
+
+button.small {
+  min-height: 40px;
+  padding: 8px 11px;
+  font-size: 13px;
+}
+
+button.selected {
+  border: 2px solid var(--accent);
+  background: #344943;
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.tabs {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 5px 0 13px;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 5;
+  scrollbar-width: thin;
+}
+
+.tab {
+  white-space: nowrap;
+  flex: 1;
+  min-width: max-content;
+  font-size: 13px;
+  padding: 10px 12px;
+  min-height: 46px;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--accent);
+  color: #101827;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.view { display: none; }
+.view.active { display: block; }
+
+.scale {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 8px;
+}
+
+.scale button {
+  padding: 11px 5px;
+  min-height: 66px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.scale button b { font-size: 17px; }
+
+.scale button[data-v="1"].selected {
+  border-color: var(--level1);
+  background: #34413F;
+}
+
+.scale button[data-v="2"].selected {
+  border-color: var(--level2);
+  background: #3C514D;
+}
+
+.scale button[data-v="3"].selected {
+  border-color: var(--level3);
+  background: #4A625C;
+}
+
+.scale button[data-v="4"].selected {
+  border-color: var(--level4);
+  background: #5B786D;
+}
+
+.pace-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  border-radius: 999px;
+  padding: 9px 13px;
+  min-height: 42px;
+  font-size: 13px;
+}
+
+.tag.selected {
+  background: #344943;
+  border-color: var(--accent);
+  color: #E5F0E9;
+}
+
+.mode-switch { display: flex; gap: 8px; }
+.mode-switch button { flex: 1; }
+
+.flare-choice {
+  width: 100%;
+  text-align: left;
+  padding: 17px;
+  margin: 7px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flare-choice strong {
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.flare-choice span {
+  font-size: 12px;
+  color: var(--muted);
+  display: block;
+}
+
+.notice {
+  border-left: 3px solid var(--accent);
+  padding: 12px 14px;
+  color: var(--muted);
+  font-size: 13px;
+  background: var(--card-soft);
+  border-radius: 0 10px 10px 0;
+}
+
+.muted { color: var(--muted); }
+.tiny { font-size: 12px; color: var(--muted); }
+.hidden { display: none !important; }
+
+.demo-banner {
+  border: 1px solid #8B9C91;
+  background: #293832;
+  border-radius: 12px;
+  padding: 11px 13px;
+  margin: 14px 0;
+  font-size: 13px;
+  color: #DDE9E0;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7,minmax(0,1fr));
+  gap: 5px;
+}
+
+.dayname {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 5px 0;
+}
+
+.day {
+  aspect-ratio: 1;
+  border-radius: 9px;
+  background: #303B40;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  padding: 0;
+  min-height: 35px;
+}
+
+.day.empty { visibility: hidden; }
+.day.level1 { background: var(--level1); }
+.day.level2 { background: var(--level2); }
+.day.level3 { background: var(--level3); color: #17201C; }
+.day.level4 { background: var(--level4); color: #17201C; }
+
+.day.today {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.day[aria-current="date"] { font-weight: 800; }
+
+.metric {
+  font-family: Georgia, serif;
+  font-size: 30px;
+  color: var(--accent);
+}
+
+.insight {
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--card-soft);
+  font-size: 14px;
+}
+
+.tip {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  background: var(--card-soft);
+}
+
+.featured-thought {
+  background: #293832;
+  border: 1px solid #50665C;
+  border-radius: 17px;
+  padding: 20px;
+  margin: 16px 0;
+}
+
+.featured-thought blockquote {
+  font-family: Georgia, serif;
+  font-size: 23px;
+  line-height: 1.4;
+  margin: 12px 0;
+  color: var(--text);
+}
+
+.featured-thought .eyebrow { color: var(--accent); }
+
+.empty {
+  padding: 22px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+}
+
+.footer {
+  margin-top: 30px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.footer p { margin-bottom: 12px; }
+
+#printHeader { display: none; }
+
+@media(max-width:560px) {
+  .app { padding: 15px 13px 90px; }
+  .panel { padding: 16px; border-radius: 17px; }
+  .grid2 { grid-template-columns: 1fr; }
+  .scale { gap: 6px; }
+  .scale button { font-size: 11px; min-height: 62px; }
+  .tab { font-size: 12px; padding: 9px; }
+  .header-note { max-width: 125px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  :root { color-scheme: light; }
+
+  body {
+    background: white !important;
+    color: #171717 !important;
+    font-size: 11pt;
+  }
+
+  .app { max-width: none; padding: 0; }
+
+  header,.tabs,.no-print,.footer,
+  .panel:not(.print-panel) {
+    display: none !important;
+  }
+
+  #summaryView { display: block !important; }
+  #printHeader { display: block !important; }
+
+  .panel.print-panel {
+    display: block !important;
+    background: white !important;
+    color: #171717 !important;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .muted,.tiny,.sub { color: #555 !important; }
+
+  .insight,.notice {
+    background: white !important;
+    color: #222 !important;
+    border: 1px solid #bbb;
+  }
+
+  h1,h2,h3 { color: #111 !important; }
+  .metric { color: #333 !important; }
+
+  @page { margin: 16mm; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div>
+    <div class="eyebrow">A gentle check-in journal</div>
+    <div class="brand">Low<span>Tide</span></div>
+  </div>
+  <div class="header-note">
+    A little space to notice.<br>
+    No streaks. No pressure.
+  </div>
+</header>
+
+<nav class="tabs no-print" role="tablist" aria-label="Main navigation">
+  <button class="tab" role="tab" aria-selected="true"
+    aria-controls="todayView" id="todayTab" data-tab="today">Today</button>
+  <button class="tab" role="tab" aria-selected="false"
+    aria-controls="patternsView" id="patternsTab" data-tab="patterns">Patterns</button>
+  <button class="tab" role="tab" aria-selected="false"
+    aria-controls="wisdomView" id="wisdomTab" data-tab="wisdom">Community Wisdom</button>
+  <button class="tab" role="tab" aria-selected="false"
+    aria-controls="summaryView" id="summaryTab" data-tab="summary">Visit Summary</button>
+</nav>
+
+<main>
+
+<section id="todayView" class="view active" role="tabpanel" aria-labelledby="todayTab">
+  <div class="eyebrow" id="todayEyebrow">YOUR DAY</div>
+  <h1>How are you doing today?</h1>
+  <p class="sub">There is no right way to feel. Check in only with what you have room for.</p>
+
+  <div id="todayDemoBanner" class="demo-banner hidden">
+    DEMO DATA · You are viewing synthetic example entries, not your personal check-ins.
+  </div>
+
+  <div class="panel no-print">
+    <label class="field-label" for="entryDate">Choose a date</label>
+    <input id="entryDate" type="date">
+
+    <div class="row" style="margin-top:12px">
+      <div>
+        <strong>What kind of check-in feels manageable?</strong>
+        <div class="tiny">You can switch modes whenever you need.</div>
+      </div>
+      <div class="mode-switch">
+        <button id="normalMode" class="small selected" aria-pressed="true">Normal</button>
+        <button id="flareMode" class="small" aria-pressed="false">Flare mode</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="flarePanel" class="panel hidden no-print">
+    <div class="eyebrow">LOW-ENERGY CHECK-IN</div>
+    <h2>That's enough for today.</h2>
+    <p class="muted">Choose the closest fit. You can leave it here.</p>
+
+    <button class="flare-choice" data-flare="1">
+      <div><strong>Survival Mode</strong><span>Resting / can't do much today</span></div>
+      <span>01</span>
+    </button>
+
+    <button class="flare-choice" data-flare="2">
+      <div><strong>Taking It Slow</strong><span>Low energy, pacing myself</span></div>
+      <span>02</span>
+    </button>
+
+    <button class="flare-choice" data-flare="3">
+      <div><strong>Doing Alright</strong><span>Today feels manageable</span></div>
+      <span>03</span>
+    </button>
+
+    <div id="flareSaved" class="tiny" aria-live="polite"></div>
+  </div>
+
+  <div id="normalPanel">
+    <div class="panel no-print">
+      <div class="row"><h2>Energy / Capacity</h2><span class="tiny">01 / 04</span></div>
+      <p class="muted tiny">How much capacity did you have today?</p>
+      <div class="scale" data-scale="energy">
+        <button data-v="1"><b>1</b>Empty</button>
+        <button data-v="2"><b>2</b>Low</button>
+        <button data-v="3"><b>3</b>Okay</button>
+        <button data-v="4"><b>4</b>Good</button>
+      </div>
+    </div>
+
+    <div class="panel no-print">
+      <div class="row"><h2>Body / Physical Feel</h2><span class="tiny">02 / 04</span></div>
+      <p class="muted tiny">How did your body feel overall?</p>
+      <div class="scale" data-scale="body">
+        <button data-v="1"><b>1</b>Rough</button>
+        <button data-v="2"><b>2</b>Heavy</button>
+        <button data-v="3"><b>3</b>Steady</button>
+        <button data-v="4"><b>4</b>Light</button>
+      </div>
+    </div>
+
+    <div class="panel no-print">
+      <div class="row"><h2>Mind / Mood</h2><span class="tiny">03 / 04</span></div>
+      <p class="muted tiny">What best describes your headspace?</p>
+      <div class="scale" data-scale="mind">
+        <button data-v="1"><b>1</b>Foggy</button>
+        <button data-v="2"><b>2</b>Low</button>
+        <button data-v="3"><b>3</b>Neutral</button>
+        <button data-v="4"><b>4</b>Clear</button>
+      </div>
+    </div>
+
+    <div class="panel no-print">
+      <div class="row"><h2>Today's Pace</h2><span class="tiny">04 / 04</span></div>
+      <p class="muted tiny">No judgment attached to any answer.</p>
+      <div class="pace-grid" id="paceChoices">
+        <button data-pace="Rested">Rested</button>
+        <button data-pace="Took Small Steps">Took Small Steps</button>
+        <button data-pace="Pushed Through">Pushed Through</button>
+        <button data-pace="Overdid It">Overdid It</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel no-print">
+    <div class="row">
+      <div>
+        <h2>Tags</h2>
+        <p class="tiny">Notice what was part of your day, if you want.</p>
+      </div>
+      <button class="small ghost" id="addTagBtn">+ Custom tag</button>
+    </div>
+
+    <div id="tagChoices" class="tag-list"></div>
+
+    <div id="customTagForm" class="hidden" style="margin-top:12px">
+      <label class="field-label" for="newTag">Your tag</label>
+      <div class="row">
+        <input id="newTag" type="text" maxlength="28" placeholder="e.g. Left the house">
+        <button id="saveTag" class="primary">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel no-print">
+    <h2>A note to future-you</h2>
+    <p class="tiny">Anything you want to remember or bring to an appointment?</p>
+    <textarea id="entryNote" maxlength="500" placeholder="Only if you feel like it…"></textarea>
+    <div class="row" style="margin-top:12px">
+      <span id="saveStatus" class="tiny" aria-live="polite">Your changes save on this device.</span>
+      <button id="saveEntry" class="primary">Save check-in</button>
+    </div>
+  </div>
+
+  <div class="notice no-print">
+    Missing a day is completely okay. LowTide has no streaks, scores for consistency, or reminders to catch up.
+  </div>
+</section>
+
+<section id="patternsView" class="view" role="tabpanel" aria-labelledby="patternsTab">
+  <div class="eyebrow">NOTICE, DON'T JUDGE</div>
+  <h1>Your patterns</h1>
+
+  <div id="patternsDemoBanner" class="demo-banner hidden">
+    DEMO DATA · These charts use synthetic example entries, not your personal check-ins.
+  </div>
+
+  <p class="sub">A gentle look at what your check-ins may be showing. Patterns are associations, not proof of cause.</p>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <h2>Your energy calendar</h2>
+        <p class="tiny">Color shows the saved Energy / Capacity score.</p>
+      </div>
+      <div class="row">
+        <button id="prevMonth" class="small" aria-label="Previous month">←</button>
+        <strong id="monthLabel"></strong>
+        <button id="nextMonth" class="small" aria-label="Next month">→</button>
+      </div>
+    </div>
+
+    <div class="calendar" id="calendar"></div>
+
+    <div class="tiny" style="margin-top:12px">
+      <span style="color:var(--level1)">●</span> Empty &nbsp;
+      <span style="color:var(--level2)">●</span> Low &nbsp;
+      <span style="color:var(--level3)">●</span> Okay &nbsp;
+      <span style="color:var(--level4)">●</span> Good
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="eyebrow">30-DAY AVERAGE</div>
+      <div class="metric" id="avgEnergy">—</div>
+      <div class="muted">Energy</div>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">30-DAY AVERAGE</div>
+      <div class="metric" id="avgBody">—</div>
+      <div class="muted">Body</div>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">30-DAY AVERAGE</div>
+      <div class="metric" id="avgMind">—</div>
+      <div class="muted">Mind</div>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">LOW-ENERGY DAYS</div>
+      <div class="metric" id="lowDays">—</div>
+      <div class="muted">Energy rated 1</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Delayed-effect patterns</h2>
+    <p class="tiny">
+      Compares days marked “Pushed Through” or “Overdid It” with Energy and Body ratings on the next and second calendar days. At least three matching observations are needed for each comparison.
+    </p>
+    <div id="lagInsights" class="stack"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Tag impact</h2>
+    <p class="tiny">
+      Compares next-day average energy when a tag was selected versus not selected. This is descriptive, not a causal finding.
+    </p>
+    <div id="tagInsights" class="stack"></div>
+  </div>
+
+  <div class="panel no-print">
+    <h2>Explore with sample data</h2>
+    <p class="tiny">
+      Load a clearly labeled synthetic 30-day example to explore the calendar and insights. Your existing entries will only be replaced after you confirm. Export a backup first if you want to keep them.
+    </p>
+    <button id="sampleBtn" class="primary">Load 30-day sample data</button>
+    <button id="clearSampleBtn" class="ghost small">Remove sample data</button>
+    <div id="sampleStatus" class="tiny" style="margin-top:8px" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="wisdomView" class="view" role="tabpanel" aria-labelledby="wisdomTab">
+  <div class="eyebrow">SMALL IDEAS, SHARED GENTLY</div>
+  <h1>Community Wisdom</h1>
+
+  <p class="sub">
+    A quiet collection of thoughts and practical suggestions. Take what helps; leave what doesn't.
+  </p>
+
+  <div class="featured-thought">
+    <div class="eyebrow">A THOUGHT FOR TODAY</div>
+    <blockquote id="featuredQuote" aria-live="polite"></blockquote>
+    <div class="row">
+      <span class="tiny">An original LowTide reflection</span>
+      <button id="anotherThought" class="small">Show another</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <label class="field-label" for="wisdomFilter">Browse a topic</label>
+    <select id="wisdomFilter">
+      <option>All topics</option>
+      <option>Pacing</option>
+      <option>Rest and Recovery</option>
+      <option>Small Steps Outside</option>
+      <option>School and Responsibilities</option>
+      <option>Heavy Days</option>
+      <option>Self-Reflection</option>
+    </select>
+  </div>
+
+  <div id="tips" class="stack"></div>
+
+  <div class="notice" style="margin-top:16px">
+    These are general reflection prompts, not medical instructions or individual advice. This version of LowTide does not include live posts, messaging, or user reactions.
+  </div>
+</section>
+
+<section id="summaryView" class="view" role="tabpanel" aria-labelledby="summaryTab">
+  <div id="printHeader">
+    <div class="eyebrow">LOWTIDE · PERSONAL CHECK-IN SUMMARY</div>
+    <h1>Visit Summary</h1>
+    <p>Personal reflection record · Generated <span id="printDate"></span></p>
+  </div>
+
+  <div class="eyebrow no-print">FOR A CONVERSATION</div>
+  <h1 class="no-print">Your visit summary</h1>
+
+  <div id="summaryDemoBanner" class="demo-banner hidden">
+    DEMO DATA · This summary contains synthetic examples, not your personal check-ins. Remove the sample data before using a personal summary.
+  </div>
+
+  <p class="sub no-print">
+    A simple snapshot you can choose to bring to a doctor, therapist, or school counselor.
+  </p>
+
+  <div class="panel print-panel">
+    <h2>Recent overview</h2>
+    <p class="tiny">Based on saved entries from the most recent 30 calendar days.</p>
+
+    <div class="grid2">
+      <div><div class="metric" id="sumEnergy">—</div><div class="muted">Average Energy</div></div>
+      <div><div class="metric" id="sumBody">—</div><div class="muted">Average Body</div></div>
+      <div><div class="metric" id="sumMind">—</div><div class="muted">Average Mind</div></div>
+      <div><div class="metric" id="sumSurvival">—</div><div class="muted">Survival Mode / Empty days</div></div>
+    </div>
+
+    <hr>
+
+    <h3>Patterns worth discussing</h3>
+    <div id="summaryPatterns" class="stack"></div>
+
+    <hr>
+
+    <h3>Appointment notes</h3>
+    <div id="summaryNotes"></div>
+
+    <p class="tiny" style="margin-top:18px">
+      This summary reflects personal journal entries and is not a clinical assessment or medical record.
+    </p>
+  </div>
+
+  <div class="no-print panel">
+    <h2>Print or save as PDF</h2>
+    <p class="tiny">Use your browser's print dialog and choose “Save as PDF.” The print layout is designed as a clean handout.</p>
+    <button id="printBtn" class="primary">Print / Save PDF Summary</button>
+  </div>
+
+  <div class="no-print panel">
+    <h2>Your data</h2>
+    <p class="tiny">
+      Your entries are saved in this browser on this device. Export a backup to keep a copy or move your entries to another device.
+    </p>
+
+    <div class="row">
+      <button id="exportBtn">Export my data</button>
+      <button id="importBtn">Import backup</button>
+      <button id="wipeBtn" class="ghost">Wipe all data</button>
+    </div>
+
+    <input id="importFile" type="file" accept="application/json,.json" class="hidden">
+    <p id="dataStatus" class="tiny" aria-live="polite"></p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <p>
+    <strong>About LowTide</strong><br>
+    A personal pacing and self-reflection journal, not a medical device or a substitute for professional medical advice, diagnosis, or treatment.
+  </p>
+
+  <p>
+    <strong>Your privacy</strong><br>
+    No account is needed. Your check-ins are saved in the browser on the device you use. They are not uploaded to a LowTide account or shared with other users. They will not automatically appear on another device or browser. Clearing your browser's website data may erase them, so export a backup if you want to keep them. The website host may receive ordinary website-visit information when you open the app.
+  </p>
+
+  <p>
+    <strong>Immediate support</strong><br>
+    If you are in immediate danger or need urgent emotional support in the U.S., call or text 988. If you need emergency assistance, call 911.
+  </p>
+</footer>
+
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* --------------------------------------------------
+   STORAGE AND CONSTANTS
+-------------------------------------------------- */
+
+const KEY = 'lowtide_v3';
+const OLD_KEY = 'lowtide_v2';
+
+const START_TAGS = ['Sleep', 'Outside', 'School / Work', 'Social'];
+
+const PACE = [
+  'Rested',
+  'Took Small Steps',
+  'Pushed Through',
+  'Overdid It'
+];
+
+const $ = id => document.getElementById(id);
+
+const todayISO = () => {
+  const d = new Date();
+  return dateISO(d);
+};
+
+function dateISO(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function parseDate(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    return new Date(NaN);
+  }
+
+  const d = new Date(s + 'T12:00:00');
+
+  return Number.isFinite(d.getTime()) && dateISO(d) === s
+    ? d
+    : new Date(NaN);
+}
+
+function validScore(v) {
+  return Number.isInteger(v) && v >= 1 && v <= 4 ? v : null;
+}
+
+function emptyEntry() {
+  return {
+    energy: null,
+    body: null,
+    mind: null,
+    pace: '',
+    tags: [],
+    note: '',
+    flare: null,
+    demo: false
+  };
+}
+
+function cleanState(raw) {
+  if (
+    !raw ||
+    typeof raw !== 'object' ||
+    !raw.entries ||
+    typeof raw.entries !== 'object' ||
+    Array.isArray(raw.entries)
+  ) {
+    throw new Error('This file does not contain valid LowTide data.');
+  }
+
+  const entries = {};
+
+  for (const [date,e] of Object.entries(raw.entries)) {
+    if (
+      !Number.isFinite(parseDate(date).getTime()) ||
+      !e ||
+      typeof e !== 'object' ||
+      Array.isArray(e)
+    ) continue;
+
+    entries[date] = {
+      energy: validScore(e.energy),
+      body: validScore(e.body),
+      mind: validScore(e.mind),
+      pace: PACE.includes(e.pace) ? e.pace : '',
+      tags: Array.isArray(e.tags)
+        ? [...new Set(
+            e.tags
+              .filter(x => typeof x === 'string')
+              .map(x => x.trim().slice(0,28))
+              .filter(Boolean)
+          )].slice(0,50)
+        : [],
+      note: typeof e.note === 'string' ? e.note.slice(0,500) : '',
+      flare: [1,2,3].includes(e.flare) ? e.flare : null,
+      demo: e.demo === true
+    };
+  }
+
+  const tags = Array.isArray(raw.tags)
+    ? [...new Map(
+        raw.tags
+          .filter(x => typeof x === 'string' && x.trim())
+          .map(x => [x.trim().toLowerCase(), x.trim().slice(0,28)])
+      ).values()].slice(0,100)
+    : [];
+
+  return {
+    entries,
+    tags,
+    sample: Object.values(entries).some(e => e.demo === true)
+  };
+}
+
+function loadState() {
+  try {
+    const current = localStorage.getItem(KEY);
+    if (current) return cleanState(JSON.parse(current));
+
+    /* Migrate the previous version without deleting its backup. */
+    const previous = localStorage.getItem(OLD_KEY);
+
+    if (previous) {
+      const migrated = cleanState(JSON.parse(previous));
+      localStorage.setItem(KEY, JSON.stringify(migrated));
+      return migrated;
+    }
+  } catch (error) {
+    console.warn('LowTide could not load saved data:', error);
+  }
+
+  return {
+    entries: {},
+    tags: [],
+    sample: false
+  };
+}
+
+let state = loadState();
+let selectedDate = todayISO();
+let monthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let thoughtIndex = -1;
+
+/* --------------------------------------------------
+   SAVING AND ENTRY HELPERS
+-------------------------------------------------- */
+
+function persist() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    $('saveStatus').textContent = 'Saved on this device.';
+    return true;
+  } catch (error) {
+    $('saveStatus').textContent = 'Could not save. Check available browser storage.';
+    return false;
+  }
+}
+
+function entry() {
+  return state.entries[selectedDate]
+    ? {...state.entries[selectedDate], tags:[...state.entries[selectedDate].tags]}
+    : emptyEntry();
+}
+
+function setEntry(e) {
+  e.demo = false;
+
+  const previous = state.entries[selectedDate];
+  state.entries[selectedDate] = e;
+  state.sample = Object.values(state.entries).some(x => x.demo === true);
+
+  if (!persist()) {
+    if (previous) state.entries[selectedDate] = previous;
+    else delete state.entries[selectedDate];
+
+    state.sample = Object.values(state.entries).some(x => x.demo === true);
+    return false;
+  }
+
+  updateDemoBanners();
+  return true;
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+function updateDemoBanners() {
+  const visible = state.sample;
+
+  [
+    'todayDemoBanner',
+    'patternsDemoBanner',
+    'summaryDemoBanner'
+  ].forEach(id => $(id).classList.toggle('hidden', !visible));
+}
+
+/* --------------------------------------------------
+   NAVIGATION
+-------------------------------------------------- */
+
+function selectTab(tab) {
+  document.querySelectorAll('.tab').forEach(button => {
+    const active = button.dataset.tab === tab;
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
+  });
+
+  document.querySelectorAll('.view').forEach(view => {
+    view.classList.toggle('active', view.id === tab + 'View');
+  });
+
+  if (tab === 'patterns') renderPatterns();
+  if (tab === 'summary') renderSummary();
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.querySelectorAll('.tab').forEach(button => {
+  button.addEventListener('click', () => selectTab(button.dataset.tab));
+});
+
+/* --------------------------------------------------
+   TODAY: MODES AND TAGS
+-------------------------------------------------- */
+
+function setMode(mode) {
+  const normal = mode === 'normal';
+
+  $('normalMode').classList.toggle('selected', normal);
+  $('flareMode').classList.toggle('selected', !normal);
+
+  $('normalMode').setAttribute('aria-pressed', String(normal));
+  $('flareMode').setAttribute('aria-pressed', String(!normal));
+
+  $('normalPanel').classList.toggle('hidden', !normal);
+  $('flarePanel').classList.toggle('hidden', normal);
+}
+
+function renderTags() {
+  const wrap = $('tagChoices');
+  wrap.innerHTML = '';
+
+  [...START_TAGS, ...state.tags].forEach(tag => {
+    const button = document.createElement('button');
+    const selected = entry().tags.includes(tag);
+
+    button.type = 'button';
+    button.className = 'tag' + (selected ? ' selected' : '');
+    button.textContent = tag;
+    button.setAttribute('aria-pressed', String(selected));
+
+    button.addEventListener('click', () => {
+      const e = entry();
+
+      e.tags = e.tags.includes(tag)
+        ? e.tags.filter(x => x !== tag)
+        : [...e.tags, tag];
+
+      if (setEntry(e)) renderTags();
+    });
+
+    wrap.append(button);
+  });
+}
+
+function renderEntry() {
+  const e = entry();
+
+  setMode(e.flare ? 'flare' : 'normal');
+
+  document.querySelectorAll('[data-scale]').forEach(group => {
+    group.querySelectorAll('button').forEach(button => {
+      const selected = Number(button.dataset.v) === e[group.dataset.scale];
+
+      button.classList.toggle('selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+  });
+
+  document.querySelectorAll('[data-pace]').forEach(button => {
+    const selected = button.dataset.pace === e.pace;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+
+  document.querySelectorAll('[data-flare]').forEach(button => {
+    const selected = Number(button.dataset.flare) === e.flare;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+
+  $('entryDate').value = selectedDate;
+  $('entryDate').max = todayISO();
+  $('entryNote').value = e.note || '';
+
+  $('flareSaved').textContent = e.flare
+    ? 'Saved: ' + [
+        '',
+        'Survival Mode',
+        'Taking It Slow',
+        'Doing Alright'
+      ][e.flare]
+    : '';
+
+  const parsed = parseDate(selectedDate);
+
+  $('todayEyebrow').textContent = parsed.toLocaleDateString(undefined, {
+    weekday:'long',
+    month:'long',
+    day:'numeric'
+  }).toUpperCase();
+
+  $('saveStatus').textContent = state.entries[selectedDate]
+    ? 'Check-in saved for ' + selectedDate + '.'
+    : 'Your changes save on this device.';
+
+  renderTags();
+  updateDemoBanners();
+}
+
+function saveCurrent(force=false) {
+  const e = entry();
+  const note = $('entryNote').value;
+
+  if (e.note !== note) {
+    e.note = note;
+    return setEntry(e);
+  }
+
+  if (force && !state.entries[selectedDate]) {
+    return setEntry(e);
+  }
+
+  $('saveStatus').textContent = state.entries[selectedDate]
+    ? 'Check-in saved for ' + selectedDate + '.'
+    : 'No check-in saved yet for this date.';
+
+  return true;
+}
+
+$('entryDate').max = todayISO();
+$('entryDate').value = selectedDate;
+
+$('entryDate').addEventListener('change', event => {
+  const value = event.target.value;
+
+  if (
+    !value ||
+    !Number.isFinite(parseDate(value).getTime()) ||
+    value > todayISO()
+  ) {
+    event.target.value = selectedDate;
+    return;
+  }
+
+  if (!saveCurrent()) {
+    event.target.value = selectedDate;
+    return;
+  }
+
+  selectedDate = value;
+  renderEntry();
+});
+
+document.querySelectorAll('[data-scale] button').forEach(button => {
+  button.addEventListener('click', () => {
+    const e = entry();
+    e[button.parentElement.dataset.scale] = Number(button.dataset.v);
+    e.flare = null;
+
+    if (setEntry(e)) renderEntry();
+  });
+});
+
+document.querySelectorAll('[data-pace]').forEach(button => {
+  button.addEventListener('click', () => {
+    const e = entry();
+    e.pace = button.dataset.pace;
+    e.flare = null;
+
+    if (setEntry(e)) renderEntry();
+  });
+});
+
+$('normalMode').addEventListener('click', () => {
+  const e = entry();
+  e.flare = null;
+
+  if (setEntry(e)) renderEntry();
+});
+
+$('flareMode').addEventListener('click', () => {
+  setMode('flare');
+});
+
+document.querySelectorAll('[data-flare]').forEach(button => {
+  button.addEventListener('click', () => {
+    const e = entry();
+    e.flare = Number(button.dataset.flare);
+
+    /* Flare entries are not converted into numeric ratings. */
+    e.energy = null;
+    e.body = null;
+    e.mind = null;
+    e.pace = '';
+
+    if (setEntry(e)) renderEntry();
+  });
+});
+
+$('entryNote').addEventListener('input', () => {
+  const e = entry();
+  e.note = $('entryNote').value;
+  setEntry(e);
+});
+
+$('saveEntry').addEventListener('click', () => {
+  if (saveCurrent(true)) {
+    $('saveStatus').textContent = 'Check-in saved for ' + selectedDate + '.';
+  }
+});
+
+/* --------------------------------------------------
+   CUSTOM TAGS
+-------------------------------------------------- */
+
+$('addTagBtn').addEventListener('click', () => {
+  $('customTagForm').classList.toggle('hidden');
+  if (!$('customTagForm').classList.contains('hidden')) {
+    $('newTag').focus();
+  }
+});
+
+function addCustomTag() {
+  const value = $('newTag').value.trim().slice(0,28);
+  if (!value) return;
+
+  const allTags = [...START_TAGS, ...state.tags];
+
+  if (allTags.some(tag => tag.toLowerCase() === value.toLowerCase())) {
+    $('dataStatus').textContent = 'That tag already exists.';
+    return;
+  }
+
+  if (state.tags.length >= 100) {
+    $('dataStatus').textContent = 'You have reached the 100 custom-tag limit.';
+    return;
+  }
+
+  state.tags.push(value);
+
+  if (!persist()) {
+    state.tags.pop();
+    return;
+  }
+
+  $('newTag').value = '';
+  $('customTagForm').classList.add('hidden');
+  renderTags();
+}
+
+$('saveTag').addEventListener('click', addCustomTag);
+
+$('newTag').addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    addCustomTag();
+  }
+});
+
+/* --------------------------------------------------
+   DATE-RANGE AND STATISTICS
+-------------------------------------------------- */
+
+function recentEntries(days=30) {
+  const end = parseDate(todayISO());
+  const start = new Date(end);
+  start.setDate(start.getDate() - days + 1);
+
+  return Object.entries(state.entries)
+    .filter(([date]) => {
+      const parsed = parseDate(date);
+      return parsed >= start && parsed <= end;
+    })
+    .sort((a,b) => a[0].localeCompare(b[0]));
+}
+
+function average(items, key) {
+  const values = items
+    .map(([,e]) => e[key])
+    .filter(Number.isFinite);
+
+  if (!values.length) return '—';
+
+  return (
+    values.reduce((a,b) => a+b, 0) / values.length
+  ).toFixed(1);
+}
+
+function nextDate(date, days) {
+  const d = parseDate(date);
+  d.setDate(d.getDate() + days);
+  return dateISO(d);
+}
+
+/* --------------------------------------------------
+   CALENDAR
+-------------------------------------------------- */
+
+function renderCalendar() {
+  const year = monthCursor.getFullYear();
+  const month = monthCursor.getMonth();
+
+  $('monthLabel').textContent = monthCursor.toLocaleDateString(undefined, {
+    month:'long',
+    year:'numeric'
+  });
+
+  const calendar = $('calendar');
+  calendar.innerHTML = '';
+
+  ['S','M','T','W','T','F','S'].forEach((name,index) => {
+    const item = document.createElement('div');
+    item.className = 'dayname';
+    item.textContent = name;
+    item.setAttribute('aria-label', [
+      'Sunday','Monday','Tuesday','Wednesday',
+      'Thursday','Friday','Saturday'
+    ][index]);
+    calendar.append(item);
+  });
+
+  const firstDay = new Date(year,month,1).getDay();
+  const dayCount = new Date(year,month+1,0).getDate();
+
+  for (let i=0; i<firstDay; i++) {
+    const blank = document.createElement('div');
+    blank.className = 'day empty';
+    blank.setAttribute('aria-hidden','true');
+    calendar.append(blank);
+  }
+
+  for (let day=1; day<=dayCount; day++) {
+    const iso = dateISO(new Date(year,month,day));
+    const saved = state.entries[iso];
+    const button = document.createElement('button');
+
+    button.type = 'button';
+    button.className = 'day';
+    button.textContent = day;
+
+    if (saved && saved.energy) {
+      button.classList.add('level' + saved.energy);
+    }
+
+    if (iso === todayISO()) {
+      button.classList.add('today');
+      button.setAttribute('aria-current','date');
+    }
+
+    button.title = saved
+      ? `${iso}: energy ${saved.energy || 'not recorded'}`
+      : iso;
+
+    button.setAttribute('aria-label', saved
+      ? `${iso}, energy ${saved.energy || 'not recorded'}`
+      : iso
+    );
+
+    if (iso > todayISO()) {
+      button.disabled = true;
+    } else {
+      button.addEventListener('click', () => {
+        if (!saveCurrent()) return;
+
+        selectedDate = iso;
+        renderEntry();
+        selectTab('today');
+      });
+    }
+
+    calendar.append(button);
+  }
+
+  $('nextMonth').disabled =
+    monthCursor >= new Date(new Date().getFullYear(),new Date().getMonth(),1);
+}
+
+$('prevMonth').addEventListener('click', () => {
+  monthCursor.setDate(1);
+  monthCursor.setMonth(monthCursor.getMonth()-1);
+  renderCalendar();
+});
+
+$('nextMonth').addEventListener('click', () => {
+  const next = new Date(monthCursor);
+  next.setDate(1);
+  next.setMonth(next.getMonth()+1);
+
+  const currentMonth = new Date(
+    new Date().getFullYear(),
+    new Date().getMonth(),
+    1
+  );
+
+  if (next > currentMonth) return;
+
+  monthCursor = next;
+  renderCalendar();
+});
+
+/* --------------------------------------------------
+   PATTERNS
+-------------------------------------------------- */
+
+function renderPatterns() {
+  const items = recentEntries();
+
+  $('avgEnergy').textContent = average(items,'energy');
+  $('avgBody').textContent = average(items,'body');
+  $('avgMind').textContent = average(items,'mind');
+
+  $('lowDays').textContent = items.filter(([,e]) =>
+    e.energy === 1
+  ).length;
+
+  renderCalendar();
+  renderLag(items);
+  renderTagImpact(items);
+  updateDemoBanners();
+}
+
+function renderLag(items) {
+  const allEntries = state.entries;
+  const insights = [];
+
+  ['Pushed Through','Overdid It'].forEach(pace => {
+    [1,2].forEach(lag => {
+      ['energy','body'].forEach(metric => {
+        const values = [];
+
+        items.forEach(([date,e]) => {
+          if (e.pace !== pace) return;
+
+          const following = allEntries[nextDate(date,lag)];
+
+          if (following && Number.isFinite(following[metric])) {
+            values.push(following[metric]);
+          }
+        });
+
+        if (values.length >= 3) {
+          const avg = values.reduce((a,b) => a+b,0) / values.length;
+
+          insights.push(
+            `${values.length} recorded day(s) after “${pace},” average ${metric} rating was ${avg.toFixed(1)} out of 4 (${lag===1?'next calendar day':'second calendar day'} comparison).`
+          );
+        }
+      });
+    });
+  });
+
+  $('lagInsights').innerHTML = insights.length
+    ? insights.map(text =>
+        `<div class="insight">${escapeHTML(text)}</div>`
+      ).join('')
+    : '<div class="empty">Not enough matched days yet. At least three observations are needed for each comparison.</div>';
+}
+
+function renderTagImpact(items) {
+  const allEntries = state.entries;
+  const tags = [...START_TAGS,...state.tags];
+  const output = [];
+
+  tags.forEach(tag => {
+    const yes = [];
+    const no = [];
+
+    items.forEach(([date,e]) => {
+      const following = allEntries[nextDate(date,1)];
+
+      if (!following || !Number.isFinite(following.energy)) return;
+
+      if ((e.tags || []).includes(tag)) {
+        yes.push(following.energy);
+      } else {
+        no.push(following.energy);
+      }
+    });
+
+    if (yes.length >= 2 && no.length >= 2) {
+      const avgYes = yes.reduce((a,b) => a+b,0) / yes.length;
+      const avgNo = no.reduce((a,b) => a+b,0) / no.length;
+
+      output.push(`
+        <div class="insight">
+          <strong>${escapeHTML(tag)}</strong><br>
+          Next-day energy average:
+          ${avgYes.toFixed(1)} when tagged ·
+          ${avgNo.toFixed(1)} when not tagged
+          <span class="tiny">(${yes.length} vs. ${no.length} comparisons)</span>
+        </div>
+      `);
+    }
+  });
+
+  $('tagInsights').innerHTML = output.length
+    ? output.join('')
+    : '<div class="empty">More consecutive check-ins are needed to compare tag and next-day energy averages.</div>';
+}
+
+/* --------------------------------------------------
+   VISIT SUMMARY
+-------------------------------------------------- */
+
+function renderSummary() {
+  const items = recentEntries();
+
+  $('sumEnergy').textContent = average(items,'energy');
+  $('sumBody').textContent = average(items,'body');
+  $('sumMind').textContent = average(items,'mind');
+
+  $('sumSurvival').textContent = items.filter(([,e]) =>
+    e.flare === 1 || e.energy === 1
+  ).length;
+
+  $('printDate').textContent = new Date().toLocaleDateString();
+
+  const counts = {};
+
+  items.forEach(([,e]) => {
+    if (e.pace) {
+      counts[e.pace] = (counts[e.pace] || 0) + 1;
+    }
+
+    if (e.flare) {
+      const label = [
+        '',
+        'Survival Mode',
+        'Taking It Slow',
+        'Doing Alright'
+      ][e.flare];
+
+      counts[label] = (counts[label] || 0) + 1;
+    }
+  });
+
+  const patterns = Object.entries(counts)
+    .sort((a,b) => b[1]-a[1])
+    .map(([label,count]) =>
+      `<div class="insight">${escapeHTML(label)}: ${count} day(s)</div>`
+    );
+
+  $('summaryPatterns').innerHTML = patterns.length
+    ? patterns.join('')
+    : '<p class="muted">No pace or flare-mode entries recorded yet.</p>';
+
+  const notes = items.filter(([,e]) => e.note.trim());
+
+  $('summaryNotes').innerHTML = notes.length
+    ? notes.map(([date,e]) => `
+        <p>
+          <strong>${escapeHTML(date)}</strong><br>
+          ${escapeHTML(e.note)}
+        </p>
+      `).join('')
+    : '<p class="muted">No notes saved in the last 30 days.</p>';
+
+  updateDemoBanners();
+}
+
+/* --------------------------------------------------
+   COMMUNITY WISDOM
+-------------------------------------------------- */
+
+const thoughts = [
+  'You do not have to make every day productive for it to matter.',
+  'A slower day is still a day you lived.',
+  'You are allowed to adjust the plan when the day changes.',
+  'Rest does not need to be earned.',
+  'Small progress is still progress, even when nobody else sees it.',
+  'You can notice a difficult day without judging yourself for having one.',
+  'Your pace is allowed to change.',
+  'A day does not have to be exceptional to be worthwhile.',
+  'It is okay to leave something for another day.',
+  'You deserve patience on the days when things feel harder.',
+  'You can start again without making up for yesterday.',
+  'Being consistent is not the same as being kind to yourself.',
+  'You are allowed to have needs that change from day to day.',
+  'Not everything that matters can be measured.'
+];
+
+/* Stable daily selection: the date determines the featured thought. */
+function dailyThoughtIndex() {
+  const date = todayISO();
+  let hash = 0;
+
+  for (let i=0; i<date.length; i++) {
+    hash = (hash * 31 + date.charCodeAt(i)) >>> 0;
+  }
+
+  return hash % thoughts.length;
+}
+
+function showDailyThought() {
+  thoughtIndex = dailyThoughtIndex();
+  $('featuredQuote').textContent = thoughts[thoughtIndex];
+}
+
+function showAnotherThought() {
+  if (thoughts.length < 2) return;
+
+  let next = Math.floor(Math.random() * thoughts.length);
+
+  while (next === thoughtIndex) {
+    next = Math.floor(Math.random() * thoughts.length);
+  }
+
+  thoughtIndex = next;
+  $('featuredQuote').textContent = thoughts[thoughtIndex];
+}
+
+const tips = [
+  {
+    tag:'Pacing',
+    title:'Make room in the plan',
+    text:'Try choosing one priority and letting the rest be optional. A smaller plan can still be a real plan.'
+  },
+  {
+    tag:'Pacing',
+    title:'Build in pauses',
+    text:'A pause can be part of the plan, not a reward you have to earn.'
+  },
+  {
+    tag:'Pacing',
+    title:'Notice the cost',
+    text:'If an activity takes more energy than expected, you can use that information when planning a similar day.'
+  },
+  {
+    tag:'Rest and Recovery',
+    title:'Rest is allowed',
+    text:'You do not need to justify taking a break. Rest can simply be part of what the day requires.'
+  },
+  {
+    tag:'Rest and Recovery',
+    title:'Let the plan change',
+    text:'A plan is a guide, not a promise. It is okay to adjust it when your circumstances change.'
+  },
+  {
+    tag:'Rest and Recovery',
+    title:'Keep expectations flexible',
+    text:'Some days allow more than others. Your plans can reflect that without becoming a judgment of yourself.'
+  },
+  {
+    tag:'Small Steps Outside',
+    title:'Start where you are',
+    text:'If going outside feels like too much, sitting near a window or doorway may be a gentler first step.'
+  },
+  {
+    tag:'Small Steps Outside',
+    title:'No minimum required',
+    text:'There is no minimum distance or duration that makes a small step count.'
+  },
+  {
+    tag:'Small Steps Outside',
+    title:'Make it comfortable',
+    text:'You can choose a familiar, comfortable place and keep the outing as short as you need.'
+  },
+  {
+    tag:'School and Responsibilities',
+    title:'Choose one question',
+    text:'If school or work has piled up, writing down one question to ask a teacher or support person can be enough for today.'
+  },
+  {
+    tag:'School and Responsibilities',
+    title:'Sort the pile',
+    text:'You can ask someone to help sort tasks into “today,” “later,” and “needs support.”'
+  },
+  {
+    tag:'School and Responsibilities',
+    title:'Ask for clarity',
+    text:'When instructions feel overwhelming, asking which task matters most can make the next step clearer.'
+  },
+  {
+    tag:'Heavy Days',
+    title:'Lower the expectations',
+    text:'On a heavy day, basic needs and rest are enough. You do not have to make the day productive.'
+  },
+  {
+    tag:'Heavy Days',
+    title:'You can skip tracking',
+    text:'If tracking feels like another task, it is okay to skip it. Your wellbeing matters more than a complete journal.'
+  },
+  {
+    tag:'Heavy Days',
+    title:'Keep it simple',
+    text:'You do not need to explain every difficult day in detail. A short note or no note at all is okay.'
+  },
+  {
+    tag:'Self-Reflection',
+    title:'Look for context',
+    text:'Instead of asking what you did wrong, consider what was happening around you that day.'
+  },
+  {
+    tag:'Self-Reflection',
+    title:'Notice what helped',
+    text:'If something made a day feel more manageable, you can make a note of it without needing to repeat it perfectly.'
+  },
+  {
+    tag:'Self-Reflection',
+    title:'Patterns take time',
+    text:'A few check-ins cannot explain everything. Give yourself room to notice patterns gradually.'
+  }
+];
+
+function renderTips() {
+  const filter = $('wisdomFilter').value;
+
+  const shown = tips.filter(item =>
+    filter === 'All topics' || item.tag === filter
+  );
+
+  $('tips').innerHTML = shown.map(item => `
+    <article class="tip">
+      <div class="eyebrow">${escapeHTML(item.tag)}</div>
+      <h3 style="margin-top:8px">${escapeHTML(item.title)}</h3>
+      <p style="margin-bottom:0">${escapeHTML(item.text)}</p>
+    </article>
+  `).join('');
+}
+
+$('anotherThought').addEventListener('click', showAnotherThought);
+$('wisdomFilter').addEventListener('change', renderTips);
+
+/* --------------------------------------------------
+   SYNTHETIC SAMPLE DATA
+-------------------------------------------------- */
+
+$('sampleBtn').addEventListener('click', () => {
+  const hasEntries = Object.keys(state.entries).length > 0;
+
+  const message = hasEntries
+    ? 'Load 30 days of synthetic example entries? This will replace all entries currently saved in this browser. Export a backup first if you want to keep them.'
+    : 'Load 30 days of synthetic example entries?';
+
+  if (!confirm(message)) return;
+
+  const entries = {};
+  const base = parseDate(todayISO());
+
+  for (let i=29; i>=0; i--) {
+    const d = new Date(base);
+    d.setDate(d.getDate()-i);
+
+    const day = i % 7;
+    let energy = [3,2,2,1,2,3,4][day];
+
+    if (i % 9 === 0) energy = 1;
+
+    entries[dateISO(d)] = {
+      energy,
+      body: Math.max(1,Math.min(4,energy+(i%3===0?1:0))),
+      mind: Math.max(1,Math.min(4,energy+(i%4===0?-1:0))),
+      pace: i%8===0
+        ? 'Overdid It'
+        : i%5===0
+          ? 'Pushed Through'
+          : i%2===0
+            ? 'Took Small Steps'
+            : 'Rested',
+      tags: i%3===0
+        ? ['Sleep','School / Work']
+        : i%3===1
+          ? ['Outside']
+          : ['Sleep'],
+      note:'',
+      flare:null,
+      demo:true
+    };
+  }
+
+  const previous = state;
+
+  state = {
+    entries,
+    tags: previous.tags,
+    sample:true
+  };
+
+  if (!persist()) {
+    state = previous;
+    return;
+  }
+
+  renderEntry();
+  renderPatterns();
+  renderSummary();
+
+  $('sampleStatus').textContent =
+    'Synthetic sample data loaded. Your previous entries were replaced.';
+});
+
+$('clearSampleBtn').addEventListener('click', () => {
+  if (!state.sample) {
+    $('sampleStatus').textContent = 'No sample entries are currently loaded.';
+    return;
+  }
+
+  if (!confirm(
+    'Remove the remaining sample entries? Any sample dates you edited have been converted into personal entries and will be kept.'
+  )) return;
+
+  const previous = state;
+
+  const entries = Object.fromEntries(
+    Object.entries(state.entries).filter(([,e]) => !e.demo)
+  );
+
+  state = {
+    entries,
+    tags:state.tags,
+    sample:Object.values(entries).some(e => e.demo)
+  };
+
+  if (!persist()) {
+    state = previous;
+    return;
+  }
+
+  renderEntry();
+  renderPatterns();
+  renderSummary();
+
+  $('sampleStatus').textContent =
+    'Remaining sample entries removed. Entries you edited were kept.';
+});
+
+/* --------------------------------------------------
+   PRINT
+-------------------------------------------------- */
+
+$('printBtn').addEventListener('click', () => {
+  renderSummary();
+  window.print();
+});
+
+/* --------------------------------------------------
+   EXPORT
+-------------------------------------------------- */
+
+$('exportBtn').addEventListener('click', () => {
+  try {
+    const backup = {
+      ...state,
+      exportedAt: new Date().toISOString(),
+      app: 'LowTide',
+      version: 3
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(backup,null,2)],
+      {type:'application/json'}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = 'lowtide-backup.json';
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    $('dataStatus').textContent = 'Backup export started.';
+  } catch (error) {
+    $('dataStatus').textContent =
+      'Could not export your backup. Try again in a moment.';
+  }
+});
+
+/* --------------------------------------------------
+   IMPORT
+-------------------------------------------------- */
+
+$('importBtn').addEventListener('click', () => {
+  $('importFile').click();
+});
+
+$('importFile').addEventListener('change', async event => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  try {
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error('This backup is larger than the 5 MB import limit.');
+    }
+
+    const raw = JSON.parse(await file.text());
+    const imported = cleanState(raw);
+
+    if (!confirm(
+      'Import this backup? It will replace the entries and custom tags currently stored in this browser. Export your current data first if you want to keep it.'
+    )) return;
+
+    const previous = state;
+    state = imported;
+
+    if (!persist()) {
+      state = previous;
+      throw new Error(
+        'Your browser could not save the imported backup. Your previous data has been restored.'
+      );
+    }
+
+    renderEntry();
+    renderPatterns();
+    renderSummary();
+
+    $('dataStatus').textContent = 'Backup imported successfully.';
+  } catch (error) {
+    $('dataStatus').textContent =
+      'Could not import: ' + error.message;
+  } finally {
+    event.target.value = '';
+  }
+});
+
+/* --------------------------------------------------
+   DELETE ALL DATA
+-------------------------------------------------- */
+
+$('wipeBtn').addEventListener('click', () => {
+  if (!confirm(
+    'Permanently erase all LowTide entries and custom tags from this browser? Export a backup first if needed.'
+  )) return;
+
+  const previous = state;
+
+  try {
+    localStorage.removeItem(KEY);
+
+    state = {
+      entries:{},
+      tags:[],
+      sample:false
+    };
+
+    selectedDate = todayISO();
+    renderEntry();
+    renderPatterns();
+    renderSummary();
+
+    $('dataStatus').textContent =
+      'All LowTide entries and custom tags were erased from this browser.';
+  } catch (error) {
+    state = previous;
+
+    $('dataStatus').textContent =
+      'The browser could not erase the saved data. Please try again.';
+  }
+});
+
+/* --------------------------------------------------
+   INITIALIZE
+-------------------------------------------------- */
+
+function initialize() {
+  $('entryDate').max = todayISO();
+  $('entryDate').value = selectedDate;
+
+  showDailyThought();
+  renderEntry();
+  renderPatterns();
+  renderTips();
+  renderSummary();
+  updateDemoBanners();
+
+  /* Start navigation on the first tab. */
+  document.querySelectorAll('.tab').forEach(button => {
+    button.tabIndex = button.dataset.tab === 'today' ? 0 : -1;
+  });
+}
+
+initialize();
+
+})();
+</script>
+</body>
+</html>
